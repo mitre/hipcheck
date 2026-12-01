@@ -229,3 +229,43 @@ plugin version="0.5.0" arch="x86_64-unknown-linux-gnu" {
     compress format="tar.xz"
     size bytes=1629196
 }
+
+plugin version="0.6.0" arch=aarch64-apple-darwin{
+url "https://github.com/mitre/hipcheck/releases/download/review-v0.6.0/review-aarch64-apple-darwin.tar.xz"
+hash alg=SHA256 digest=ba41791cfb4ce7c156c4f87fed5542d07798f05cb5aa82380cfbb79656a86c02
+compress format=tar.xz
+size bytes=1381208
+}
+
+
+plugin version="0.6.0" arch=aarch64-unknown-linux-gnu{
+url "https://github.com/mitre/hipcheck/releases/download/review-v0.6.0/review-aarch64-unknown-linux-gnu.tar.xz"
+hash alg=SHA256 digest=fdafdecb5857c06ed438d2cbec112fc731326284a88d40eae9fd88a5a3439827
+compress format=tar.xz
+size bytes=1518216
+}
+
+
+plugin version="0.6.0" arch=x86_64-apple-darwin{
+url "https://github.com/mitre/hipcheck/releases/download/review-v0.6.0/review-x86_64-apple-darwin.tar.xz"
+hash alg=SHA256 digest="10170f93ae6f03db19dc861632561460f8f15e3d294104b34b1025c3c8800d6d"
+compress format=tar.xz
+size bytes=1497844
+}
+
+
+plugin version="0.6.0" arch=x86_64-pc-windows-msvc{
+url "https://github.com/mitre/hipcheck/releases/download/review-v0.6.0/review-x86_64-pc-windows-msvc.zip"
+hash alg=SHA256 digest=c52b8d017c7f9e7c130ff71884054278a4b3a2af454c7cafb00e993028be2166
+compress format=zip
+size bytes=2083629
+}
+
+
+plugin version="0.6.0" arch=x86_64-unknown-linux-gnu{
+url "https://github.com/mitre/hipcheck/releases/download/review-v0.6.0/review-x86_64-unknown-linux-gnu.tar.xz"
+hash alg=SHA256 digest="09a20d255eb441fe2750cbbb3071b82bf9d3c46db8c1d45722f8ecfe9f2536ce"
+compress format=tar.xz
+size bytes=1604712
+}
+

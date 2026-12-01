@@ -257,3 +257,43 @@ plugin version="0.4.0" arch="x86_64-unknown-linux-gnu" {
     compress format="tar.xz"
     size bytes=1617752
 }
+
+plugin version="0.5.0" arch=aarch64-apple-darwin{
+url "https://github.com/mitre/hipcheck/releases/download/fuzz-v0.5.0/fuzz-aarch64-apple-darwin.tar.xz"
+hash alg=SHA256 digest="2125656aecd471e81482960454d04ac47603deff5e2268a756a10a9666af5c6f"
+compress format=tar.xz
+size bytes=1375352
+}
+
+
+plugin version="0.5.0" arch=aarch64-unknown-linux-gnu{
+url "https://github.com/mitre/hipcheck/releases/download/fuzz-v0.5.0/fuzz-aarch64-unknown-linux-gnu.tar.xz"
+hash alg=SHA256 digest="484dcece7937e4145f7379f7cebc8d7d8fe61b2ca9ab21a5d239ffdfc4aea82d"
+compress format=tar.xz
+size bytes=1508340
+}
+
+
+plugin version="0.5.0" arch=x86_64-apple-darwin{
+url "https://github.com/mitre/hipcheck/releases/download/fuzz-v0.5.0/fuzz-x86_64-apple-darwin.tar.xz"
+hash alg=SHA256 digest="48172ea76592be9890bcff45fd1e2796dc49f36f4099e715f9a76bfdfe274bc5"
+compress format=tar.xz
+size bytes=1485940
+}
+
+
+plugin version="0.5.0" arch=x86_64-pc-windows-msvc{
+url "https://github.com/mitre/hipcheck/releases/download/fuzz-v0.5.0/fuzz-x86_64-pc-windows-msvc.zip"
+hash alg=SHA256 digest="9e583c9740ddde3fca39803d07de2286ab4c2bc8b89e11d0bde3cc4e58686085"
+compress format=zip
+size bytes=2071803
+}
+
+
+plugin version="0.5.0" arch=x86_64-unknown-linux-gnu{
+url "https://github.com/mitre/hipcheck/releases/download/fuzz-v0.5.0/fuzz-x86_64-unknown-linux-gnu.tar.xz"
+hash alg=SHA256 digest="4a80e480844fab2740c37ba58d906b5335250db5b2e32567b8a52d9ce2797ae0"
+compress format=tar.xz
+size bytes=1598072
+}
+

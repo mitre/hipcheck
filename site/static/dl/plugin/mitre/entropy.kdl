@@ -257,3 +257,43 @@ plugin version="0.6.0" arch="x86_64-unknown-linux-gnu" {
     compress format="tar.xz"
     size bytes=1754700
 }
+
+plugin version="0.7.0" arch=aarch64-apple-darwin{
+url "https://github.com/mitre/hipcheck/releases/download/entropy-v0.7.0/entropy-aarch64-apple-darwin.tar.xz"
+hash alg=SHA256 digest="2b8bd85b66f86ecfa1a950f2d8c89d9fc188454177c47c0a97359a56db86653a"
+compress format=tar.xz
+size bytes=1493956
+}
+
+
+plugin version="0.7.0" arch=aarch64-unknown-linux-gnu{
+url "https://github.com/mitre/hipcheck/releases/download/entropy-v0.7.0/entropy-aarch64-unknown-linux-gnu.tar.xz"
+hash alg=SHA256 digest=af9a5aa8ea01fb99c392a731c230de45abfad98b8df51005cbfb366356d0c4f9
+compress format=tar.xz
+size bytes=1631816
+}
+
+
+plugin version="0.7.0" arch=x86_64-apple-darwin{
+url "https://github.com/mitre/hipcheck/releases/download/entropy-v0.7.0/entropy-x86_64-apple-darwin.tar.xz"
+hash alg=SHA256 digest="73b76518e87a7add3d0287597710d84fe749bf9302c4fee9bc22762b2f173c64"
+compress format=tar.xz
+size bytes=1617780
+}
+
+
+plugin version="0.7.0" arch=x86_64-pc-windows-msvc{
+url "https://github.com/mitre/hipcheck/releases/download/entropy-v0.7.0/entropy-x86_64-pc-windows-msvc.zip"
+hash alg=SHA256 digest="65fbc32992f4efbd26c3b814039f23d419b013fc0f7bb11d28689441dbf48765"
+compress format=zip
+size bytes=2263804
+}
+
+
+plugin version="0.7.0" arch=x86_64-unknown-linux-gnu{
+url "https://github.com/mitre/hipcheck/releases/download/entropy-v0.7.0/entropy-x86_64-unknown-linux-gnu.tar.xz"
+hash alg=SHA256 digest=ce0e50d1b7e31e14d97a3ce9de022ee4ab18db4406717370692babaae4cad9ad
+compress format=tar.xz
+size bytes=1732000
+}
+

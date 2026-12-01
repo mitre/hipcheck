@@ -257,3 +257,43 @@ plugin version="0.6.0" arch="x86_64-unknown-linux-gnu" {
     compress format="tar.xz"
     size bytes=1652680
 }
+
+plugin version="0.7.0" arch=aarch64-apple-darwin{
+url "https://github.com/mitre/hipcheck/releases/download/churn-v0.7.0/churn-aarch64-apple-darwin.tar.xz"
+hash alg=SHA256 digest="97808b722d81310c3dcded190df4e7fe5a6b8a8d678dd3ee00ee884f99f2c44a"
+compress format=tar.xz
+size bytes=1404992
+}
+
+
+plugin version="0.7.0" arch=aarch64-unknown-linux-gnu{
+url "https://github.com/mitre/hipcheck/releases/download/churn-v0.7.0/churn-aarch64-unknown-linux-gnu.tar.xz"
+hash alg=SHA256 digest=b1345ac7a6c4662a7b42a161289a36f89707d6ad4c8078e97ba3ba8c876840bd
+compress format=tar.xz
+size bytes=1539576
+}
+
+
+plugin version="0.7.0" arch=x86_64-apple-darwin{
+url "https://github.com/mitre/hipcheck/releases/download/churn-v0.7.0/churn-x86_64-apple-darwin.tar.xz"
+hash alg=SHA256 digest=ffc22e5dbae0d9ddf127067d4079039815a10dcecb8e71765663539c07c0dd38
+compress format=tar.xz
+size bytes=1523452
+}
+
+
+plugin version="0.7.0" arch=x86_64-pc-windows-msvc{
+url "https://github.com/mitre/hipcheck/releases/download/churn-v0.7.0/churn-x86_64-pc-windows-msvc.zip"
+hash alg=SHA256 digest="8fd4ecce61e5a7c23e9b89ddd5f75869e9e42aecefc48489dd7ab4179c51416b"
+compress format=zip
+size bytes=2126748
+}
+
+
+plugin version="0.7.0" arch=x86_64-unknown-linux-gnu{
+url "https://github.com/mitre/hipcheck/releases/download/churn-v0.7.0/churn-x86_64-unknown-linux-gnu.tar.xz"
+hash alg=SHA256 digest="49e24f2a76c545d990e5baaea8f3866774b62b650aece6c36a86cdf7f3b0f097"
+compress format=tar.xz
+size bytes=1633852
+}
+

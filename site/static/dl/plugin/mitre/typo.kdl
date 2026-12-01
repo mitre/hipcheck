@@ -229,3 +229,43 @@ plugin version="0.5.0" arch="x86_64-unknown-linux-gnu" {
     compress format="tar.xz"
     size bytes=1864760
 }
+
+plugin version="0.6.0" arch=aarch64-apple-darwin{
+url "https://github.com/mitre/hipcheck/releases/download/typo-v0.6.0/typo-aarch64-apple-darwin.tar.xz"
+hash alg=SHA256 digest=ca9a1ba84de133deba37d8ef4a2e587e7f0056b6b2d091c00d52aa0585b997f9
+compress format=tar.xz
+size bytes=1588212
+}
+
+
+plugin version="0.6.0" arch=aarch64-unknown-linux-gnu{
+url "https://github.com/mitre/hipcheck/releases/download/typo-v0.6.0/typo-aarch64-unknown-linux-gnu.tar.xz"
+hash alg=SHA256 digest="51e5ee2d0cb309862bd8cf428ff418133209be4c0b2acb3804cc92ba0324e2db"
+compress format=tar.xz
+size bytes=1733844
+}
+
+
+plugin version="0.6.0" arch=x86_64-apple-darwin{
+url "https://github.com/mitre/hipcheck/releases/download/typo-v0.6.0/typo-x86_64-apple-darwin.tar.xz"
+hash alg=SHA256 digest="88c6d4371a827321e0913711ec3c971f6d2d4aa238477c1752e6c4536816544d"
+compress format=tar.xz
+size bytes=1727084
+}
+
+
+plugin version="0.6.0" arch=x86_64-pc-windows-msvc{
+url "https://github.com/mitre/hipcheck/releases/download/typo-v0.6.0/typo-x86_64-pc-windows-msvc.zip"
+hash alg=SHA256 digest="7d2aaa48539e81d6506c079d979a254c92fe515f71003c6f39349d32e7ebe4d2"
+compress format=zip
+size bytes=2397140
+}
+
+
+plugin version="0.6.0" arch=x86_64-unknown-linux-gnu{
+url "https://github.com/mitre/hipcheck/releases/download/typo-v0.6.0/typo-x86_64-unknown-linux-gnu.tar.xz"
+hash alg=SHA256 digest="7689472d41a17e4f7bbaa58eb252e1d59424195374dac4d3b5077ce10acfe140"
+compress format=tar.xz
+size bytes=1848904
+}
+
