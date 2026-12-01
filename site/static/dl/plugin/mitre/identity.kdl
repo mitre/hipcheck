@@ -257,3 +257,43 @@ plugin version="0.6.0" arch="x86_64-unknown-linux-gnu" {
     compress format="tar.xz"
     size bytes=1633836
 }
+
+plugin version="0.7.0" arch=aarch64-apple-darwin{
+url "https://github.com/mitre/hipcheck/releases/download/identity-v0.7.0/identity-aarch64-apple-darwin.tar.xz"
+hash alg=SHA256 digest="9f3592f3f36d44198a2c31b91d4901c966aa46eaf0eba0493f0da924c86d4dca"
+compress format=tar.xz
+size bytes=1386424
+}
+
+
+plugin version="0.7.0" arch=aarch64-unknown-linux-gnu{
+url "https://github.com/mitre/hipcheck/releases/download/identity-v0.7.0/identity-aarch64-unknown-linux-gnu.tar.xz"
+hash alg=SHA256 digest=b51e4c28a1d700a926e855c05d49c942df24da3218a64ab0c75d6c62c08dc092
+compress format=tar.xz
+size bytes=1519988
+}
+
+
+plugin version="0.7.0" arch=x86_64-apple-darwin{
+url "https://github.com/mitre/hipcheck/releases/download/identity-v0.7.0/identity-x86_64-apple-darwin.tar.xz"
+hash alg=SHA256 digest=b7455ea6b6a1c30a0c3bf3507906f81bae89a2157a64afcc39ce6cb1b29e5cf2
+compress format=tar.xz
+size bytes=1503904
+}
+
+
+plugin version="0.7.0" arch=x86_64-pc-windows-msvc{
+url "https://github.com/mitre/hipcheck/releases/download/identity-v0.7.0/identity-x86_64-pc-windows-msvc.zip"
+hash alg=SHA256 digest=d1848a1ebc3bf853cab8d7dafed788154bb93de08d5b9277e8dd91232d0c4f3b
+compress format=zip
+size bytes=2092541
+}
+
+
+plugin version="0.7.0" arch=x86_64-unknown-linux-gnu{
+url "https://github.com/mitre/hipcheck/releases/download/identity-v0.7.0/identity-x86_64-unknown-linux-gnu.tar.xz"
+hash alg=SHA256 digest=ab45f8f6e20b2146c6ac322f1e8ba7dacc9efd136293f2961ec134bf9e3d3142
+compress format=tar.xz
+size bytes=1615264
+}
+

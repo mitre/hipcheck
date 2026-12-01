@@ -257,3 +257,43 @@ plugin version="0.6.0" arch="x86_64-unknown-linux-gnu" {
     compress format="tar.xz"
     size bytes=1666912
 }
+
+plugin version="0.7.0" arch=aarch64-apple-darwin{
+url "https://github.com/mitre/hipcheck/releases/download/activity-v0.7.0/activity-aarch64-apple-darwin.tar.xz"
+hash alg=SHA256 digest=e7f3fc6ee9d0df74033f00a946c7490bba01ae941a3fa43a48e42337dc59e221
+compress format=tar.xz
+size bytes=1431496
+}
+
+
+plugin version="0.7.0" arch=aarch64-unknown-linux-gnu{
+url "https://github.com/mitre/hipcheck/releases/download/activity-v0.7.0/activity-aarch64-unknown-linux-gnu.tar.xz"
+hash alg=SHA256 digest="6ff208bd1b7bfcf2afd0812db638340767d8fbbc41d3ab49096471622bd3228f"
+compress format=tar.xz
+size bytes=1570552
+}
+
+
+plugin version="0.7.0" arch=x86_64-apple-darwin{
+url "https://github.com/mitre/hipcheck/releases/download/activity-v0.7.0/activity-x86_64-apple-darwin.tar.xz"
+hash alg=SHA256 digest=a3625e5b6a83461da93189491877dc45e8854857af6c5f182b58c1e78b7b1dd7
+compress format=tar.xz
+size bytes=1544660
+}
+
+
+plugin version="0.7.0" arch=x86_64-pc-windows-msvc{
+url "https://github.com/mitre/hipcheck/releases/download/activity-v0.7.0/activity-x86_64-pc-windows-msvc.zip"
+hash alg=SHA256 digest=b269aa7e6d1636ed3afba5fab6370035bc37bf2cebb022b95fe83158fee2f298
+compress format=zip
+size bytes=2134614
+}
+
+
+plugin version="0.7.0" arch=x86_64-unknown-linux-gnu{
+url "https://github.com/mitre/hipcheck/releases/download/activity-v0.7.0/activity-x86_64-unknown-linux-gnu.tar.xz"
+hash alg=SHA256 digest="05f3b36f354a7f7fa42281957a093611433ca0d018828ea2c8d61fbf73809d64"
+compress format=tar.xz
+size bytes=1660884
+}
+
