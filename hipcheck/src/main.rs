@@ -155,7 +155,7 @@ async fn cmd_check(args: &mut CheckArgs, config: &Cli) -> ExitCode {
 		false => 1,
 	};
 
-	match run(
+	let _ = match run(
 		target,
 		policy_path,
 		config.cache().map(ToOwned::to_owned),

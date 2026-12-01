@@ -503,7 +503,8 @@ fn pop_url_segments(mut repo: Url) -> Result<Url> {
 	let times_to_pop = max(
 		repo.path_segments()
 			.ok_or_else(|| hc_error!("Unable to get path"))?
-			.count() - 2,
+			.count()
+			- 2,
 		0,
 	);
 	for _ in 0..times_to_pop {
