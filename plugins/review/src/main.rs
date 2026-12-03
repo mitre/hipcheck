@@ -40,16 +40,16 @@ async fn review(engine: &mut PluginEngine, value: Target) -> Result<Vec<bool>> {
 		return Err(Error::UnexpectedPluginQueryInputFormat);
 	};
 
-	let Some(known_remote) = remote.known_remote else {
+	if !matches!(&remote.known_remote, Some(KnownRemote::GitHub { .. })) {
 		tracing::error!(
 			"target repository is not a GitHub repository or else is missing GitHub repo information"
 		);
 		return Err(Error::UnexpectedPluginQueryInputFormat);
-	};
+	}
 
 	// Get a list of all pull requests to the repo, with their corresponding number of reviews
 	let value = engine
-		.query("mitre/github/pr_reviews", known_remote)
+		.query("mitre/github/pr_reviews", remote)
 		.await
 		.context("failed to get pull request reviews from GitHub")?;
 
@@ -138,40 +138,38 @@ mod test {
 	use std::result::Result as StdResult;
 	use url::Url;
 
-	fn known_remote() -> KnownRemote {
-		KnownRemote::GitHub {
-			owner: "expresjs".to_string(),
-			repo: "express".to_string(),
+	fn remote() -> RemoteGitRepo {
+		RemoteGitRepo {
+			url: Url::parse("https://github.com/expressjs/express.git").unwrap(),
+			known_remote: Some(KnownRemote::GitHub {
+				owner: "expressjs".to_string(),
+				repo: "express".to_string(),
+			}),
 		}
 	}
 
 	fn mock_responses() -> StdResult<MockResponses, Error> {
-		let known_remote = known_remote();
-
 		let pr1 = PullRequest { id: 1, reviews: 1 };
 		let pr2 = PullRequest { id: 2, reviews: 3 };
 		let pr3 = PullRequest { id: 3, reviews: 0 };
 		let pr4 = PullRequest { id: 4, reviews: 1 };
 		let prs = vec![pr1, pr2, pr3, pr4];
 
-		// when calling into query, the input known_remote gets passed to `pr_reviews`, lets assume it returns the vec of PullRequests `prs`
+		// Mock the pull request reviews returned for the remote repository.
 		let mut mock_responses = MockResponses::new();
-		mock_responses.insert("mitre/github/pr_reviews", known_remote, Ok(prs))?;
+		mock_responses.insert("mitre/github/pr_reviews", remote(), Ok(prs))?;
 		Ok(mock_responses)
 	}
 
 	#[tokio::test]
-	async fn test_activity() {
+	async fn test_review() {
 		let target = Target {
 			specifier: "express".to_string(),
 			local: LocalGitRepo {
 				path: "/home/users/me/.cache/hipcheck/clones/github/expressjs/express/".to_string(),
 				git_ref: "main".to_string(),
 			},
-			remote: Some(RemoteGitRepo {
-				url: Url::parse("https://github.com/expressjs/express.git").unwrap(),
-				known_remote: Some(known_remote()),
-			}),
+			remote: Some(remote()),
 			package: None,
 		};
 
@@ -181,5 +179,89 @@ mod test {
 		let expected = vec![true, true, false, true];
 
 		assert_eq!(result, expected);
+	}
+
+	#[tokio::test]
+	async fn test_review_missing_remote() {
+		let target = Target {
+			specifier: "express".to_string(),
+			local: LocalGitRepo {
+				path: "/home/users/me/.cache/hipcheck/clones/github/expressjs/express/".to_string(),
+				git_ref: "main".to_string(),
+			},
+			remote: None,
+			package: None,
+		};
+
+		let mut engine = PluginEngine::mock(MockResponses::new());
+		let result = review(&mut engine, target).await;
+
+		assert!(matches!(
+			result,
+			Err(Error::UnexpectedPluginQueryInputFormat)
+		));
+	}
+
+	#[tokio::test]
+	async fn test_review_missing_known_remote() {
+		let target = Target {
+			specifier: "express".to_string(),
+			local: LocalGitRepo {
+				path: "/home/users/me/.cache/hipcheck/clones/github/expressjs/express/".to_string(),
+				git_ref: "main".to_string(),
+			},
+			remote: Some(RemoteGitRepo {
+				url: Url::parse("https://example.com/express.git").unwrap(),
+				known_remote: None,
+			}),
+			package: None,
+		};
+
+		let mut engine = PluginEngine::mock(MockResponses::new());
+		let result = review(&mut engine, target).await;
+
+		assert!(matches!(
+			result,
+			Err(Error::UnexpectedPluginQueryInputFormat)
+		));
+	}
+
+	#[tokio::test]
+	async fn test_review_query_failure() {
+		let target = Target {
+			specifier: "express".to_string(),
+			local: LocalGitRepo {
+				path: "/home/users/me/.cache/hipcheck/clones/github/expressjs/express/".to_string(),
+				git_ref: "main".to_string(),
+			},
+			remote: Some(remote()),
+			package: None,
+		};
+
+		let mut mock_responses = MockResponses::new();
+		mock_responses
+			.insert(
+				"mitre/github/pr_reviews",
+				remote(),
+				Err::<Vec<PullRequest>, _>(Error::SessionChannelClosed),
+			)
+			.unwrap();
+
+		let mut engine = PluginEngine::mock(mock_responses);
+		let result = review(&mut engine, target).await;
+
+		let error = result.expect_err("review should propagate query failure");
+
+		assert_eq!(
+			error.to_string(),
+			"failed to get pull request reviews from GitHub"
+		);
+
+		// The mock engine converts injected errors into
+		// UnexpectedPluginQueryInputFormat.
+		assert!(matches!(
+			std::error::Error::source(&error).and_then(|source| source.downcast_ref::<Error>()),
+			Some(Error::UnexpectedPluginQueryInputFormat)
+		));
 	}
 }
