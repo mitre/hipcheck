@@ -439,7 +439,7 @@ mod tests {
 			repo_name: Arc::new("test-repo".to_owned()),
 			repo_owner: Arc::new(None),
 			repo_head: Arc::new("main".to_owned()),
-			hipcheck_version: Arc::new("3.16.0".to_owned()),
+			hipcheck_version: Arc::new(env!("CARGO_PKG_VERSION").to_owned()),
 			analyzed_at: DateTime::parse_from_rfc3339("2026-01-01T12:00:00+00:00")
 				.unwrap()
 				.into(),
