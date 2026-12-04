@@ -22,7 +22,7 @@ jobs:
     name: "Build"
     runs-on: ubuntu-latest
     env:
-      TAILWIND_VERSION: 3.4.4
+      TAILWIND_VERSION: 3.4.19
 
     steps:
       - name: Check out the repo
