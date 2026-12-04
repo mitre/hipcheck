@@ -17,6 +17,7 @@ USER hc_user
 
 RUN set -eux \
     && curl --proto '=https' --tlsv1.2 -LsSf https://github.com/mitre/hipcheck/releases/download/hipcheck-v${HC_VERSION}/hipcheck-installer.sh | sh \
+    && test "$($HOME/.local/bin/hc --version)" = "Hipcheck ${HC_VERSION}" \
     && $HOME/.local/bin/hc setup
 
 ENTRYPOINT ["/home/hc_user/.local/bin/hc"]

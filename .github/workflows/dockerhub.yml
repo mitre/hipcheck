@@ -56,6 +56,8 @@ jobs:
         with:
           context: .
           file: dist/Containerfile
+          build-args: |
+            HC_VERSION=${{ steps.format-tag.outputs.replaced }}
           push: true
           platforms: "linux/amd64,linux/arm64"
           tags: mitre/hipcheck:latest,mitre/hipcheck:${{ steps.format-tag.outputs.replaced }}
@@ -66,6 +68,8 @@ jobs:
         with:
           context: .
           file: dist/Containerfile
+          build-args: |
+            HC_VERSION=${{ steps.format-tag.outputs.replaced }}
           push: false
           platforms: "linux/amd64"
           outputs: type=docker,dest=./hipcheck-docker-image.tar
