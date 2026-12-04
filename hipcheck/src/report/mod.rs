@@ -426,3 +426,40 @@ impl Serialize for Timestamp {
 		serializer.serialize_str(&self.0.to_rfc3339())
 	}
 }
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+
+	#[test]
+	fn test_human_report_displays_errored_analysis_names() {
+		let error = crate::hc_error!("unknown error");
+
+		let report = Report {
+			repo_name: Arc::new("test-repo".to_owned()),
+			repo_owner: Arc::new(None),
+			repo_head: Arc::new("main".to_owned()),
+			hipcheck_version: Arc::new("3.16.0".to_owned()),
+			analyzed_at: DateTime::parse_from_rfc3339("2026-01-01T12:00:00+00:00")
+				.unwrap()
+				.into(),
+			passing: vec![],
+			failing: vec![],
+			errored: vec![
+				ErroredAnalysis::new(AnalysisIdent("mitre/review".to_owned()), &error),
+				ErroredAnalysis::new(AnalysisIdent("mitre/typo".to_owned()), &error),
+			],
+			recommendation: Recommendation {
+				kind: RecommendationKind::Investigate,
+				reason: Some(InvestigateReason::Policy),
+				risk_score: RiskScore(0.5),
+				risk_policy: RiskPolicy::new("(gt 0.5 $)".parse().unwrap()),
+			},
+		};
+
+		let output = crate::shell::render_human(&report).unwrap();
+
+		assert!(output.contains("mitre/review error: unknown error"));
+		assert!(output.contains("mitre/typo error: unknown error"));
+	}
+}
