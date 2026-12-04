@@ -66,7 +66,7 @@ const TEMPLATE: &str = r#"
 {% if errored -%}
 {{ title("ErroredSection") }}
 {% for error in errored  -%}
-{{ title("Errored") }} {{ error.analysis }} error: {{ error.error.msg }}
+{{ title("Errored") }} {{ error.name }} error: {{ error.error.msg }}
 {% endfor %}
 {% endif -%}
 {{ title("RecommendationSection") }}
@@ -357,6 +357,13 @@ fn print_human(report: Report) -> Result<()> {
 	// Recommendation
 	//           PASS risk rated as 0.4, policy was (gt 0.5 $)
 
+	macros::println!("{}", render_human(&report)?);
+
+	Ok(())
+}
+
+/// Render a report as human-readable output.
+pub(crate) fn render_human(report: &Report) -> Result<String> {
 	// Create the MiniJinja environment
 	let mut env = Environment::new();
 	// Add additional filters and functions
@@ -367,9 +374,7 @@ fn print_human(report: Report) -> Result<()> {
 	env.add_template("human", TEMPLATE)?;
 	// Print the report as formatted in the template
 	let template = env.get_template("human")?;
-	macros::println!("{}", template.render(report)?);
-
-	Ok(())
+	Ok(template.render(report)?)
 }
 
 fn print_summary(report: Report) -> Result<()> {
