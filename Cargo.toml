@@ -163,7 +163,7 @@ kdl = "6.5.0"
 lazy_static = "1.5.0"
 log = { version = "0.4.34", default-features = false }
 logos = "0.15.1"
-lru = "0.16.2"
+lru = "0.19.2"
 maplit = "1.0.2"
 miette = "7.6.0"
 minijinja = "2.12.0"
