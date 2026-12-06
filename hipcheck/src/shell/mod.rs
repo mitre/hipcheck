@@ -357,13 +357,6 @@ fn print_human(report: Report) -> Result<()> {
 	// Recommendation
 	//           PASS risk rated as 0.4, policy was (gt 0.5 $)
 
-	macros::println!("{}", render_human(&report)?);
-
-	Ok(())
-}
-
-/// Render a report as human-readable output.
-pub(crate) fn render_human(report: &Report) -> Result<String> {
 	// Create the MiniJinja environment
 	let mut env = Environment::new();
 	// Add additional filters and functions
@@ -374,7 +367,9 @@ pub(crate) fn render_human(report: &Report) -> Result<String> {
 	env.add_template("human", TEMPLATE)?;
 	// Print the report as formatted in the template
 	let template = env.get_template("human")?;
-	Ok(template.render(report)?)
+	macros::println!("{}", template.render(report)?);
+
+	Ok(())
 }
 
 fn print_summary(report: Report) -> Result<()> {
@@ -556,5 +551,53 @@ impl From<RecommendationKind> for Title {
 			RecommendationKind::Pass => Title::Pass,
 			RecommendationKind::Investigate => Title::Investigate,
 		}
+	}
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+
+	#[test]
+	fn test_human_report_displays_errored_analysis_names() {
+		let report = serde_json::json!({
+			"repo_name": "test-repo",
+			"repo_head": "main",
+			"hipcheck_version": env!("CARGO_PKG_VERSION"),
+			"analyzed_at": "2026-01-01T12:00:00+00:00",
+			"passing": [],
+			"failing": [],
+			"errored": [
+				{
+					"name": "mitre/review",
+					"error": {
+						"msg": "unknown error"
+					}
+				},
+				{
+					"name": "mitre/typo",
+					"error": {
+						"msg": "unknown error"
+					}
+				}
+			],
+			"recommendation": {
+				"kind": "Investigate",
+				"reason": "Policy",
+				"risk_score": 0.5,
+				"risk_policy": "(gt 0.5 $)"
+			}
+		});
+
+		let mut env = Environment::new();
+		minijinja_contrib::add_to_environment(&mut env);
+		env.add_function("title", print_title);
+		env.add_function("indent", indent);
+		env.add_template("human", TEMPLATE).unwrap();
+
+		let output = env.get_template("human").unwrap().render(report).unwrap();
+
+		assert!(output.contains("mitre/review error: unknown error"));
+		assert!(output.contains("mitre/typo error: unknown error"));
 	}
 }
