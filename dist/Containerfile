@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-FROM node:bookworm-slim
+FROM node:trixie-slim
 
 ARG HC_VERSION="3.16.0"
 
