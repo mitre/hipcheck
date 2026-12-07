@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use crate::{
-	engine::{HcEngine, RUNTIME},
+	engine::{HcEngine, RUNTIME, query_identifier},
+	error::Context,
 	hc_error,
 	plugin::{PluginResponse, QueryResult, get_plugin_key},
 };
@@ -62,22 +63,31 @@ pub fn query_with_salsa(
 		plugin.clone_from_salsa_db(engine).as_str(),
 	);
 
+	let identifier = query_identifier(
+		publisher.clone_from_salsa_db(engine).as_str(),
+		plugin.clone_from_salsa_db(engine).as_str(),
+		query.clone_from_salsa_db(engine).as_str(),
+	);
+
 	let runtime = RUNTIME.handle();
 	let core = engine.core();
 
 	// Find the plugin
 	let Some(p_handle) = core.plugins.get(&hash_key) else {
-		return Err(hc_error!("No such plugin {}", hash_key));
+		return Err(hc_error!("No such plugin {}", hash_key).context(identifier.clone()));
 	};
 
 	// Initiate the query. If remote closed or we got our response immediately,
 	// return
-	let mut ar = match runtime.block_on(p_handle.query(
-		query.clone_from_salsa_db(engine),
-		key.clone_from_salsa_db(engine),
-	))? {
+	let mut ar = match runtime
+		.block_on(p_handle.query(
+			query.clone_from_salsa_db(engine),
+			key.clone_from_salsa_db(engine),
+		))
+		.with_context(|| identifier.clone())?
+	{
 		PluginResponse::RemoteClosed => {
-			return Err(hc_error!("Plugin channel closed unexpected"));
+			return Err(hc_error!("Plugin channel closed unexpected").context(identifier.clone()));
 		}
 		PluginResponse::Completed(v) => return Ok(v),
 		PluginResponse::AwaitingResult(a) => a,
@@ -109,9 +119,14 @@ pub fn query_with_salsa(
 
 		log::trace!("Got answer, resuming");
 
-		ar = match runtime.block_on(p_handle.resume_query(ar, answers))? {
+		ar = match runtime
+			.block_on(p_handle.resume_query(ar, answers))
+			.with_context(|| identifier.clone())?
+		{
 			PluginResponse::RemoteClosed => {
-				return Err(hc_error!("Plugin channel closed unexpected"));
+				return Err(
+					hc_error!("Plugin channel closed unexpected").context(identifier.clone())
+				);
 			}
 			PluginResponse::Completed(v) => return Ok(v),
 			PluginResponse::AwaitingResult(a) => a,
