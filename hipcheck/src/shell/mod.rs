@@ -65,8 +65,18 @@ const TEMPLATE: &str = r#"
 {%- endif -%}
 {% if errored -%}
 {{ title("ErroredSection") }}
-{% for error in errored  -%}
+{% for error in errored -%}
+{% if error.error.source is defined and error.error.source is not none -%}
+{{ title("Errored") }} {{ error.name }} error:
+{% for cause in [error.error] recursive -%}
+{{ indent() }}     {{ cause.msg }}{% if cause.source is defined and cause.source is not none %}:{% endif %}
+{% if cause.source is defined and cause.source is not none -%}
+{{ loop([cause.source]) }}
+{%- endif %}
+{%- endfor -%}
+{% else -%}
 {{ title("Errored") }} {{ error.name }} error: {{ error.error.msg }}
+{% endif %}
 {% endfor %}
 {% endif -%}
 {{ title("RecommendationSection") }}
@@ -559,7 +569,7 @@ mod tests {
 	use super::*;
 
 	#[test]
-	fn test_human_report_displays_errored_analysis_names() {
+	fn test_human_report_displays_errored_analysis_details() {
 		let report = serde_json::json!({
 			"repo_name": "test-repo",
 			"repo_head": "main",
@@ -575,9 +585,24 @@ mod tests {
 					}
 				},
 				{
+					"name": "mitre/affiliation",
+					"error": {
+						"msg": "mitre/github/repo_collaborators",
+						"source": {
+							"msg": "Resource not accessible by personal access token."
+						}
+					}
+				},
+				{
 					"name": "mitre/typo",
 					"error": {
-						"msg": "unknown error"
+						"msg": "failed to get dependencies",
+						"source": {
+							"msg": "mitre/npm/dependencies",
+							"source": {
+								"msg": "Query unsupported for the target."
+							}
+						}
 					}
 				}
 			],
@@ -598,6 +623,18 @@ mod tests {
 		let output = env.get_template("human").unwrap().render(report).unwrap();
 
 		assert!(output.contains("mitre/review error: unknown error"));
-		assert!(output.contains("mitre/typo error: unknown error"));
+
+		assert!(output.contains(concat!(
+			"mitre/affiliation error:\n",
+			"                         mitre/github/repo_collaborators:\n",
+			"                         Resource not accessible by personal access token."
+		)));
+
+		assert!(output.contains(concat!(
+			"mitre/typo error:\n",
+			"                         failed to get dependencies:\n",
+			"                         mitre/npm/dependencies:\n",
+			"                         Query unsupported for the target."
+		)));
 	}
 }
