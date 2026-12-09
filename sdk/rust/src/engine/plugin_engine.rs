@@ -23,6 +23,13 @@ use tonic::Status;
 const MAX_QUERY_ERROR_PAYLOAD_BYTES: usize = 4096;
 
 /// Encode a user-facing diagnostic for a supported query error.
+///
+/// Only selected errors with fixed display messages are transmitted
+/// to avoid exposing potentially sensitive underlying error details.
+///
+/// The diagnostic is encoded as versioned JSON in the output field of
+/// an unspecified-state query response. Unsupported errors retain the
+/// legacy empty output.
 fn encode_query_error(error: &Error) -> Option<String> {
 	let message = match error {
 		Error::QueryUnsupportedForTarget

@@ -434,6 +434,13 @@ pub struct PluginTransport {
 const MAX_QUERY_ERROR_PAYLOAD_BYTES: usize = 4096;
 
 /// Extract a supported diagnostic payload from a failed plugin query.
+///
+/// Version 1 diagnostics contain a `hipcheck_error` version marker and
+/// a `message` string in a single JSON-encoded output entry.
+///
+/// Diagnostic payloads must not exceed 4096 bytes or contain control
+/// characters in the decoded message. Missing or invalid diagnostics
+/// retain the legacy "unknown error" behavior.
 fn query_error_message(query: &PluginQuery) -> Option<String> {
 	if query.state != hipcheck_common::proto::QueryState::Unspecified as i32
 		|| query.split
