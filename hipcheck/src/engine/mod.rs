@@ -301,8 +301,7 @@ mod tests {
 				"repo_collaborators".to_owned(),
 				serde_json::json!(null),
 			)
-			.err()
-			.expect("query should fail when plugin is missing");
+			.expect_err("query should fail when plugin is missing");
 
 		let messages: Vec<String> = error.chain().map(|cause| cause.to_string()).collect();
 
@@ -329,8 +328,7 @@ mod tests {
 			serde_json::json!(null),
 		)
 		.await
-		.err()
-		.expect("query should fail when plugin is missing");
+		.expect_err("query should fail when plugin is missing");
 
 		let messages: Vec<String> = error.chain().map(|cause| cause.to_string()).collect();
 
