@@ -19,6 +19,39 @@ use std::{collections::VecDeque, mem::take, result::Result as StdResult, sync::A
 use tokio::sync::mpsc::{self, error::TrySendError};
 use tonic::Status;
 
+/// Maximum encoded size of a plugin query diagnostic payload.
+const MAX_QUERY_ERROR_PAYLOAD_BYTES: usize = 4096;
+
+/// Encode a user-facing diagnostic for a supported query error.
+fn encode_query_error(error: &Error) -> Option<String> {
+	let message = match error {
+		Error::QueryUnsupportedForTarget
+		| Error::UnexpectedReplyInProgress
+		| Error::InvalidJsonInQueryKey(_)
+		| Error::InvalidJsonInQueryOutput(_)
+		| Error::SessionChannelClosed
+		| Error::ReceivedReplyWhenExpectingRequest
+		| Error::ReceivedSubmitWhenExpectingReplyChunk
+		| Error::UnexpectedPluginQueryInputFormat
+		| Error::UnexpectedPluginQueryOutputFormat
+		| Error::InvalidQueryTargetFormat
+		| Error::NoDefaultQuery => error.to_string(),
+		_ => return None,
+	};
+
+	let payload = serde_json::json!({
+		"hipcheck_error": 1,
+		"message": message,
+	})
+	.to_string();
+
+	if payload.len() > MAX_QUERY_ERROR_PAYLOAD_BYTES {
+		return None;
+	}
+
+	Some(payload)
+}
+
 /// Manages a particular query session.
 ///
 /// This struct invokes a `Query` trait object, passing a handle to itself to `Query::run()`. This
@@ -283,7 +316,7 @@ impl PluginEngine {
 				}
 				other => {
 					tracing::error!("{}", other);
-					self.send_session_err::<P>().await
+					self.send_session_err::<P>(&other).await
 				}
 			};
 			if res_err_send.is_err() {
@@ -344,7 +377,7 @@ impl PluginEngine {
 		self.send(query).await
 	}
 
-	async fn send_session_err<P>(&mut self) -> crate::error::Result<()>
+	async fn send_session_err<P>(&mut self, error: &Error) -> crate::error::Result<()>
 	where
 		P: Plugin,
 	{
@@ -355,7 +388,7 @@ impl PluginEngine {
 			plugin_name: P::NAME.to_owned(),
 			query_name: "".to_owned(),
 			key: vec![],
-			output: vec![],
+			output: encode_query_error(error).into_iter().collect(),
 			concern: take(&mut self.concerns),
 			split: false,
 		};
@@ -402,5 +435,163 @@ impl Drop for PluginEngine {
 				}
 			}
 		}
+	}
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+
+	struct TestPlugin;
+
+	impl Plugin for TestPlugin {
+		const PUBLISHER: &'static str = "test";
+		const NAME: &'static str = "diagnostics";
+
+		fn set_config(&self, _config: JsonValue) -> StdResult<(), crate::error::ConfigError> {
+			Ok(())
+		}
+
+		fn queries(&self) -> impl Iterator<Item = crate::QueryEndpoint> {
+			std::iter::empty()
+		}
+	}
+
+	fn test_engine() -> (
+		PluginEngine,
+		mpsc::Receiver<StdResult<InitiateQueryProtocolResponse, Status>>,
+	) {
+		let (tx, receiver) = mpsc::channel(1);
+		let (_, rx) = mpsc::channel(1);
+		let (drop_tx, _) = mpsc::channel(1);
+
+		let engine = PluginEngine {
+			id: 42,
+			tx,
+			rx,
+			concerns: vec!["example concern".to_owned()],
+			drop_tx,
+			mock_responses: MockResponses::default(),
+		};
+
+		(engine, receiver)
+	}
+
+	#[test]
+	fn encode_query_error_preserves_supported_error() {
+		let payload = encode_query_error(&Error::QueryUnsupportedForTarget).unwrap();
+
+		let diagnostic: JsonValue = serde_json::from_str(&payload).unwrap();
+
+		assert_eq!(
+			diagnostic,
+			serde_json::json!({
+				"hipcheck_error": 1,
+				"message": "the query is unsupported for the target"
+			})
+		);
+	}
+
+	#[test]
+	fn encode_query_error_preserves_generic_fallback() {
+		assert_eq!(encode_query_error(&Error::UnspecifiedQueryState), None);
+	}
+
+	#[test]
+	fn encode_query_error_does_not_expose_arbitrary_errors() {
+		let error = Error::from(anyhow::anyhow!("example sensitive diagnostic"));
+
+		assert_eq!(encode_query_error(&error), None);
+	}
+
+	#[test]
+	fn encode_query_error_does_not_expose_unknown_query_name() {
+		let error = Error::UnknownPluginQuery("example sensitive query name".into());
+
+		assert_eq!(encode_query_error(&error), None);
+	}
+
+	#[test]
+	fn encode_query_error_does_not_expose_underlying_json_error() {
+		let source = serde_json::from_str::<JsonValue>("invalid JSON").unwrap_err();
+
+		let error = Error::InvalidJsonInQueryKey(Box::new(source));
+
+		let payload = encode_query_error(&error).unwrap();
+		let diagnostic: JsonValue = serde_json::from_str(&payload).unwrap();
+
+		assert_eq!(
+			diagnostic,
+			serde_json::json!({
+				"hipcheck_error": 1,
+				"message": "invalid JSON in query key"
+			})
+		);
+	}
+
+	#[tokio::test]
+	async fn send_session_err_preserves_diagnostic() {
+		let (mut engine, mut receiver) = test_engine();
+
+		engine
+			.send_session_err::<TestPlugin>(&Error::QueryUnsupportedForTarget)
+			.await
+			.unwrap();
+
+		let response = receiver.recv().await.unwrap().unwrap();
+		let query = response.query.unwrap();
+
+		assert_eq!(query.id, 42);
+		assert_eq!(query.state, QueryState::Unspecified as i32);
+		assert_eq!(query.publisher_name, "test");
+		assert_eq!(query.plugin_name, "diagnostics");
+		assert!(query.query_name.is_empty());
+		assert!(query.key.is_empty());
+		assert!(!query.split);
+		assert_eq!(query.concern, vec!["example concern"]);
+		assert!(engine.concerns.is_empty());
+
+		assert_eq!(query.output.len(), 1);
+
+		let diagnostic: JsonValue = serde_json::from_str(&query.output[0]).unwrap();
+
+		assert_eq!(
+			diagnostic,
+			serde_json::json!({
+				"hipcheck_error": 1,
+				"message": "the query is unsupported for the target"
+			})
+		);
+	}
+
+	#[tokio::test]
+	async fn send_session_err_preserves_legacy_response() {
+		let (mut engine, mut receiver) = test_engine();
+
+		engine
+			.send_session_err::<TestPlugin>(&Error::UnspecifiedQueryState)
+			.await
+			.unwrap();
+
+		let response = receiver.recv().await.unwrap().unwrap();
+		let query = response.query.unwrap();
+
+		assert_eq!(query.state, QueryState::Unspecified as i32);
+		assert!(query.output.is_empty());
+	}
+
+	#[tokio::test]
+	async fn send_session_err_does_not_expose_arbitrary_error() {
+		let (mut engine, mut receiver) = test_engine();
+
+		let error = Error::from(anyhow::anyhow!("example sensitive diagnostic"));
+
+		engine.send_session_err::<TestPlugin>(&error).await.unwrap();
+
+		let response = receiver.recv().await.unwrap().unwrap();
+		let query = response.query.unwrap();
+
+		assert_eq!(query.state, QueryState::Unspecified as i32);
+		assert!(query.output.is_empty());
 	}
 }
