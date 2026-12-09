@@ -4,6 +4,7 @@ pub use crate::plugin::{HcPluginCore, PluginExecutor, PluginWithConfig};
 use crate::{
 	Result,
 	cache::plugin::HcPluginCache,
+	error::Context,
 	hc_error,
 	plugin::{
 		Plugin, PluginManifest, PluginResponse, QueryResult, get_current_arch, get_plugin_key,
@@ -20,6 +21,17 @@ use tokio::runtime::{Handle, Runtime};
 mod salsa_cache;
 
 static RUNTIME: LazyLock<Runtime> = LazyLock::new(|| Runtime::new().unwrap());
+
+/// Format a plugin query identifier for diagnostic messages.
+fn query_identifier(publisher: &str, plugin: &str, query: &str) -> String {
+	let plugin_key = get_plugin_key(publisher, plugin);
+
+	if query.is_empty() {
+		plugin_key
+	} else {
+		format!("{plugin_key}/{query}")
+	}
+}
 
 /// Provides access to all of the running plugins
 pub trait PluginCore {
@@ -91,17 +103,24 @@ pub fn async_query(
 ) -> BoxFuture<'static, Result<QueryResult>> {
 	async move {
 		let hash_key = get_plugin_key(publisher.as_str(), plugin.as_str());
+		let identifier = query_identifier(&publisher, &plugin, &query);
 
 		// Find the plugin
 		let Some(p_handle) = core.plugins.get(&hash_key) else {
-			return Err(hc_error!("No such plugin {}", hash_key));
+			return Err(hc_error!("No such plugin {}", hash_key).context(identifier.clone()));
 		};
 		// Initiate the query. If remote closed or we got our response immediately,
 		// return
 		log::trace!("Querying: {query}, key: {key:?}");
-		let mut ar = match p_handle.query(query, key).await? {
+		let mut ar = match p_handle
+			.query(query, key)
+			.await
+			.with_context(|| identifier.clone())?
+		{
 			PluginResponse::RemoteClosed => {
-				return Err(hc_error!("Plugin channel closed unexpected"));
+				return Err(
+					hc_error!("Plugin channel closed unexpected").context(identifier.clone())
+				);
 			}
 			PluginResponse::Completed(v) => {
 				return Ok(v);
@@ -132,9 +151,15 @@ pub fn async_query(
 				answers.push(value);
 			}
 			log::trace!("Resuming query with answers {:#?}", answers);
-			ar = match p_handle.resume_query(ar, answers).await? {
+			ar = match p_handle
+				.resume_query(ar, answers)
+				.await
+				.with_context(|| identifier.clone())?
+			{
 				PluginResponse::RemoteClosed => {
-					return Err(hc_error!("Plugin channel closed unexpected"));
+					return Err(
+						hc_error!("Plugin channel closed unexpected").context(identifier.clone())
+					);
 				}
 				PluginResponse::Completed(v) => {
 					return Ok(v);
@@ -238,4 +263,81 @@ pub async fn start_plugins(
 
 	let core = HcPluginCore::new(executor, plugins).await?;
 	Ok(Arc::new(core))
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+	use std::collections::HashMap;
+
+	#[test]
+	fn query_identifier_with_named_query() {
+		assert_eq!(
+			query_identifier("mitre", "github", "repo_collaborators"),
+			"mitre/github/repo_collaborators"
+		);
+	}
+
+	#[test]
+	fn query_identifier_with_default_query() {
+		assert_eq!(
+			query_identifier("mitre", "affiliation", ""),
+			"mitre/affiliation"
+		);
+	}
+	#[test]
+	fn salsa_query_preserves_missing_plugin_context() {
+		let engine = HcEngineImpl {
+			storage: Default::default(),
+			core: Arc::new(HcPluginCore {
+				plugins: HashMap::new(),
+			}),
+		};
+
+		let error = engine
+			.query(
+				"mitre".to_owned(),
+				"github".to_owned(),
+				"repo_collaborators".to_owned(),
+				serde_json::json!(null),
+			)
+			.expect_err("query should fail when plugin is missing");
+
+		let messages: Vec<String> = error.chain().map(|cause| cause.to_string()).collect();
+
+		assert_eq!(
+			messages,
+			vec![
+				"mitre/github/repo_collaborators",
+				"No such plugin mitre/github",
+			]
+		);
+	}
+
+	#[tokio::test]
+	async fn async_query_preserves_missing_plugin_context() {
+		let core = Arc::new(HcPluginCore {
+			plugins: HashMap::new(),
+		});
+
+		let error = async_query(
+			core,
+			"mitre".to_owned(),
+			"github".to_owned(),
+			"repo_collaborators".to_owned(),
+			serde_json::json!(null),
+		)
+		.await
+		.expect_err("query should fail when plugin is missing");
+
+		let messages: Vec<String> = error.chain().map(|cause| cause.to_string()).collect();
+
+		assert_eq!(
+			messages,
+			vec![
+				"mitre/github/repo_collaborators",
+				"No such plugin mitre/github",
+			]
+		);
+	}
 }

@@ -430,6 +430,68 @@ pub struct PluginTransport {
 	rx: Mutex<MultiplexedQueryReceiver>,
 }
 
+/// Maximum encoded size of a plugin query diagnostic payload.
+const MAX_QUERY_ERROR_PAYLOAD_BYTES: usize = 4096;
+
+/// Extract a supported diagnostic payload from a failed plugin query.
+///
+/// Version 1 diagnostics contain a `hipcheck_error` version marker and
+/// a `message` string in a single JSON-encoded output entry.
+///
+/// Diagnostic payloads must not exceed 4096 bytes or contain control
+/// characters in the decoded message. Missing or invalid diagnostics
+/// retain the legacy "unknown error" behavior.
+fn query_error_message(query: &PluginQuery) -> Option<String> {
+	if query.state != hipcheck_common::proto::QueryState::Unspecified as i32
+		|| query.split
+		|| !query.key.is_empty()
+		|| query.output.len() != 1
+	{
+		return None;
+	}
+
+	let payload = query.output.first()?;
+
+	if payload.len() > MAX_QUERY_ERROR_PAYLOAD_BYTES {
+		return None;
+	}
+
+	let diagnostic: Value = serde_json::from_str(payload).ok()?;
+
+	if diagnostic.get("hipcheck_error")?.as_u64()? != 1 {
+		return None;
+	}
+
+	let message = diagnostic.get("message")?.as_str()?;
+
+	if message.trim().is_empty() || message.chars().any(char::is_control) {
+		return None;
+	}
+
+	Some(message.to_owned())
+}
+
+/// Synthesize query chunks while preserving supported error diagnostics.
+fn synthesize_query_response(
+	synth: &mut QuerySynthesizer,
+	chunks: impl Iterator<Item = PluginQuery>,
+) -> Result<Option<Query>> {
+	let mut diagnostic = None;
+
+	let chunks = chunks.inspect(|chunk| {
+		diagnostic = query_error_message(chunk);
+	});
+
+	match synth.add(chunks) {
+		Ok(response) => Ok(response),
+		Err(hipcheck_common::error::Error::UnspecifiedQueryState) => Err(match diagnostic {
+			Some(message) => hc_error!("{}", message),
+			None => hipcheck_common::error::Error::UnspecifiedQueryState.into(),
+		}),
+		Err(error) => Err(error.into()),
+	}
+}
+
 impl PluginTransport {
 	pub fn name(&self) -> &str {
 		&self.ctx.plugin.name
@@ -457,7 +519,7 @@ impl PluginTransport {
 				return Ok(None);
 			};
 			drop(rx_handle);
-			res = synth.add(msg_chunks.into_iter())?;
+			res = synthesize_query_response(&mut synth, msg_chunks.into_iter())?;
 		}
 
 		Ok(res)
@@ -537,4 +599,234 @@ impl From<Query> for PluginResponse {
 
 pub fn get_plugin_key(publisher: &str, plugin: &str) -> String {
 	format!("{publisher}/{plugin}")
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+	use hipcheck_common::proto::QueryState;
+
+	fn error_response(payload: Value) -> PluginQuery {
+		PluginQuery {
+			id: 1,
+			state: QueryState::Unspecified as i32,
+			publisher_name: "mitre".to_owned(),
+			plugin_name: "npm".to_owned(),
+			query_name: "dependencies".to_owned(),
+			output: vec![payload.to_string()],
+			..Default::default()
+		}
+	}
+
+	fn valid_error_response() -> PluginQuery {
+		error_response(serde_json::json!({
+			"hipcheck_error": 1,
+			"message": "the query is unsupported for the target"
+		}))
+	}
+
+	#[test]
+	fn query_error_message_preserves_diagnostic() {
+		let query = valid_error_response();
+
+		assert_eq!(
+			query_error_message(&query).as_deref(),
+			Some("the query is unsupported for the target")
+		);
+	}
+
+	#[test]
+	fn query_error_message_ignores_legacy_response() {
+		let mut query = valid_error_response();
+		query.output.clear();
+
+		assert_eq!(query_error_message(&query), None);
+	}
+
+	#[test]
+	fn query_error_message_ignores_successful_response() {
+		let mut query = valid_error_response();
+		query.state = QueryState::ReplyComplete as i32;
+
+		assert_eq!(query_error_message(&query), None);
+	}
+
+	#[test]
+	fn query_error_message_rejects_invalid_json() {
+		let mut query = valid_error_response();
+		query.output = vec!["invalid JSON".to_owned()];
+
+		assert_eq!(query_error_message(&query), None);
+	}
+
+	#[test]
+	fn query_error_message_rejects_unsupported_version() {
+		let query = error_response(serde_json::json!({
+			"hipcheck_error": 2,
+			"message": "example error"
+		}));
+
+		assert_eq!(query_error_message(&query), None);
+	}
+
+	#[test]
+	fn query_error_message_rejects_empty_message() {
+		let query = error_response(serde_json::json!({
+			"hipcheck_error": 1,
+			"message": " "
+		}));
+
+		assert_eq!(query_error_message(&query), None);
+	}
+
+	#[test]
+	fn query_error_message_rejects_oversized_payload() {
+		let query = error_response(serde_json::json!({
+			"hipcheck_error": 1,
+			"message": "x".repeat(MAX_QUERY_ERROR_PAYLOAD_BYTES)
+		}));
+
+		assert_eq!(query_error_message(&query), None);
+	}
+
+	#[test]
+	fn query_error_message_rejects_control_characters() {
+		let query = error_response(serde_json::json!({
+			"hipcheck_error": 1,
+			"message": "\u{001b}[31mexample error"
+		}));
+
+		assert_eq!(query_error_message(&query), None);
+	}
+
+	#[test]
+	fn query_error_message_rejects_split_response() {
+		let mut query = valid_error_response();
+		query.split = true;
+
+		assert_eq!(query_error_message(&query), None);
+	}
+
+	#[test]
+	fn query_error_message_rejects_multiple_outputs() {
+		let mut query = valid_error_response();
+		query.output.push("unexpected output".to_owned());
+
+		assert_eq!(query_error_message(&query), None);
+	}
+
+	#[test]
+	fn query_error_message_rejects_unexpected_key() {
+		let mut query = valid_error_response();
+		query.key.push("null".to_owned());
+
+		assert_eq!(query_error_message(&query), None);
+	}
+
+	#[test]
+	fn synthesis_preserves_error_diagnostic() {
+		let mut synth = QuerySynthesizer::default();
+
+		let error = synthesize_query_response(&mut synth, [valid_error_response()].into_iter())
+			.unwrap_err();
+
+		assert_eq!(error.to_string(), "the query is unsupported for the target");
+	}
+
+	#[test]
+	fn synthesis_preserves_legacy_error() {
+		let mut synth = QuerySynthesizer::default();
+		let mut query = valid_error_response();
+		query.output.clear();
+
+		let error = synthesize_query_response(&mut synth, [query].into_iter()).unwrap_err();
+
+		assert_eq!(error.to_string(), "unknown error");
+	}
+
+	#[test]
+	fn synthesis_handles_malformed_diagnostic() {
+		let mut synth = QuerySynthesizer::default();
+		let mut query = valid_error_response();
+		query.output = vec!["invalid JSON".to_owned()];
+
+		let error = synthesize_query_response(&mut synth, [query].into_iter()).unwrap_err();
+
+		assert_eq!(error.to_string(), "unknown error");
+	}
+
+	#[test]
+	fn synthesis_preserves_successful_response() {
+		let mut synth = QuerySynthesizer::default();
+		let mut query = valid_error_response();
+		query.state = QueryState::ReplyComplete as i32;
+
+		let response = synthesize_query_response(&mut synth, [query].into_iter())
+			.unwrap()
+			.unwrap();
+
+		assert_eq!(
+			response.output,
+			vec![serde_json::json!({
+				"hipcheck_error": 1,
+				"message": "the query is unsupported for the target"
+			})]
+		);
+	}
+
+	#[test]
+	fn synthesis_does_not_use_unconsumed_diagnostic() {
+		let mut synth = QuerySynthesizer::default();
+		let mut legacy = valid_error_response();
+		legacy.output.clear();
+
+		let error =
+			synthesize_query_response(&mut synth, [legacy, valid_error_response()].into_iter())
+				.unwrap_err();
+
+		assert_eq!(error.to_string(), "unknown error");
+	}
+
+	#[test]
+	fn synthesis_preserves_error_after_incomplete_response() {
+		let mut synth = QuerySynthesizer::default();
+		let mut partial = valid_error_response();
+		partial.state = QueryState::ReplyInProgress as i32;
+		partial.output = vec!["null".to_owned()];
+
+		let response = synthesize_query_response(&mut synth, [partial].into_iter()).unwrap();
+
+		assert!(response.is_none());
+
+		let error = synthesize_query_response(&mut synth, [valid_error_response()].into_iter())
+			.unwrap_err();
+
+		assert_eq!(error.to_string(), "the query is unsupported for the target");
+	}
+
+	#[test]
+	fn synthesis_does_not_mask_invalid_query_state() {
+		let mut synth = QuerySynthesizer::default();
+		let mut invalid = valid_error_response();
+		invalid.state = i32::MAX;
+
+		let error =
+			synthesize_query_response(&mut synth, [invalid, valid_error_response()].into_iter())
+				.unwrap_err();
+
+		assert_eq!(error.to_string(), "unknown error");
+	}
+
+	#[test]
+	fn synthesis_preserves_other_protocol_errors() {
+		let mut synth = QuerySynthesizer::default();
+		let mut query = valid_error_response();
+		query.state = QueryState::ReplyComplete as i32;
+		query.key = vec!["null".to_owned()];
+		query.output = vec!["invalid JSON".to_owned()];
+
+		let error = synthesize_query_response(&mut synth, [query].into_iter()).unwrap_err();
+
+		assert_eq!(error.to_string(), "invalid JSON in query output");
+	}
 }
