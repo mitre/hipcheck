@@ -16,7 +16,7 @@ protobuf-compiler = "*"
 mold = "*"
 
 [dist.dependencies.homebrew]
-protobuf = "*"
+protobuf = { targets = ["aarch64-apple-darwin"] }
 
 [dist.dependencies.chocolatey]
 protoc = "*"

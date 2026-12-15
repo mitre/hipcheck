@@ -55,6 +55,8 @@ jobs:
           ref: ${{ github.event_name == 'merge_group' && github.event.merge_group.head_sha || github.ref }}
           filters: |
             rust:
+              - ".github/workflows/rust.yml"
+              - ".github/scripts/install-protoc-macos-intel.sh"
               - "config/**"
               - "hipcheck/**"
               - "plugins/**"
@@ -146,6 +148,8 @@ jobs:
           ref: ${{ github.event_name == 'merge_group' && github.event.merge_group.head_sha || github.ref }}
           filters: |
             rust:
+              - ".github/workflows/rust.yml"
+              - ".github/scripts/install-protoc-macos-intel.sh"
               - "config/**"
               - "hipcheck/**"
               - "plugins/**"
@@ -174,9 +178,13 @@ jobs:
         if: runner.os == 'Linux' && steps.filter.outputs.rust == 'true'
         run: sudo apt-get install -y protobuf-compiler mold
 
-      - name: Install system dependencies (macOS)
-        if: runner.os == 'macOS' && steps.filter.outputs.rust == 'true'
+      - name: Install system dependencies (macOS ARM64)
+        if: runner.os == 'macOS' && runner.arch == 'ARM64' && steps.filter.outputs.rust == 'true'
         run: brew install protobuf
+
+      - name: Install system dependencies (macOS Intel)
+        if: runner.os == 'macOS' && runner.arch == 'X64' && steps.filter.outputs.rust == 'true'
+        run: bash .github/scripts/install-protoc-macos-intel.sh
 
       - name: Install system dependencies (Windows)
         if: runner.os == 'Windows' && steps.filter.outputs.rust == 'true'
@@ -238,6 +246,8 @@ jobs:
           ref: ${{ github.event_name == 'merge_group' && github.event.merge_group.head_sha || github.ref }}
           filters: |
             rust:
+              - ".github/workflows/rust.yml"
+              - ".github/scripts/install-protoc-macos-intel.sh"
               - "config/**"
               - "hipcheck/**"
               - "plugins/**"
@@ -260,9 +270,13 @@ jobs:
         if: runner.os == 'Linux' && steps.filter.outputs.rust == 'true'
         run: sudo apt-get install -y protobuf-compiler mold
 
-      - name: Install system dependencies (macOS)
-        if: runner.os == 'macOS' && steps.filter.outputs.rust == 'true'
+      - name: Install system dependencies (macOS ARM64)
+        if: runner.os == 'macOS' && runner.arch == 'ARM64' && steps.filter.outputs.rust == 'true'
         run: brew install protobuf
+
+      - name: Install system dependencies (macOS Intel)
+        if: runner.os == 'macOS' && runner.arch == 'X64' && steps.filter.outputs.rust == 'true'
+        run: bash .github/scripts/install-protoc-macos-intel.sh
 
       - name: Install system dependencies (Windows)
         if: runner.os == 'Windows' && steps.filter.outputs.rust == 'true'
