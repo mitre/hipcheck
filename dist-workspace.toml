@@ -9,6 +9,8 @@ members = ["cargo:."]
 [dist]
 # The preferred dist version to use in CI (Cargo.toml SemVer syntax)
 cargo-dist-version = "0.30.3"
+# Install the verified Protobuf compiler on Intel macOS runners.
+github-build-setup = "../scripts/release-build-setup.yml"
 # CI backends to support
 ci = "github"
 # Which actions to run on pull requests

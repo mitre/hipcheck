@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
+- name: Install system dependencies (macOS Intel)
+  if: runner.os == 'macOS' && runner.arch == 'X64'
+  run: bash .github/scripts/install-protoc-macos-intel.sh
