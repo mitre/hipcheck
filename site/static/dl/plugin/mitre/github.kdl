@@ -269,3 +269,43 @@ compress format=tar.xz
 size bytes=2459064
 }
 
+
+plugin version="0.7.0" arch=aarch64-apple-darwin{
+url "https://github.com/mitre/hipcheck/releases/download/github-v0.7.0/github-aarch64-apple-darwin.tar.xz"
+hash alg=SHA256 digest="900118671a94e4b23a833333176246d7416ece8b4de46df12df3a55064916691"
+compress format=tar.xz
+size bytes=2089452
+}
+
+
+plugin version="0.7.0" arch=aarch64-unknown-linux-gnu{
+url "https://github.com/mitre/hipcheck/releases/download/github-v0.7.0/github-aarch64-unknown-linux-gnu.tar.xz"
+hash alg=SHA256 digest="1ce84c635dd03328044a5da014932f0b0cfdda708e13122729637e0e9371d32d"
+compress format=tar.xz
+size bytes=2311060
+}
+
+
+plugin version="0.7.0" arch=x86_64-apple-darwin{
+url "https://github.com/mitre/hipcheck/releases/download/github-v0.7.0/github-x86_64-apple-darwin.tar.xz"
+hash alg=SHA256 digest=f749a7e826e1ee10732aee33bb2399b8e3de0c4f7159a38bd7fb9536d4109c4a
+compress format=tar.xz
+size bytes=2277252
+}
+
+
+plugin version="0.7.0" arch=x86_64-pc-windows-msvc{
+url "https://github.com/mitre/hipcheck/releases/download/github-v0.7.0/github-x86_64-pc-windows-msvc.zip"
+hash alg=SHA256 digest="618a62e61795340757c45755638174db8ced5d906bb816721f1c9ff3abeaffab"
+compress format=zip
+size bytes=3038229
+}
+
+
+plugin version="0.7.0" arch=x86_64-unknown-linux-gnu{
+url "https://github.com/mitre/hipcheck/releases/download/github-v0.7.0/github-x86_64-unknown-linux-gnu.tar.xz"
+hash alg=SHA256 digest=fa4ccded0e70505155bedb087686cf0eaeb238f4e6a03cdf7339f2d39fdbe2c7
+compress format=tar.xz
+size bytes=2462728
+}
+

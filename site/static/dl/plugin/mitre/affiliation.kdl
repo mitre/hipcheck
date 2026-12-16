@@ -297,3 +297,43 @@ compress format=tar.xz
 size bytes=1854764
 }
 
+
+plugin version="0.8.0" arch=aarch64-apple-darwin{
+url "https://github.com/mitre/hipcheck/releases/download/affiliation-v0.8.0/affiliation-aarch64-apple-darwin.tar.xz"
+hash alg=SHA256 digest=afca773994e32b309d37264266e9fb4c859043a8c10bec595d58bca4e17b1cca
+compress format=tar.xz
+size bytes=1609800
+}
+
+
+plugin version="0.8.0" arch=aarch64-unknown-linux-gnu{
+url "https://github.com/mitre/hipcheck/releases/download/affiliation-v0.8.0/affiliation-aarch64-unknown-linux-gnu.tar.xz"
+hash alg=SHA256 digest=b1bfab70cba663df21b75ae17d1157917541d3fd80df1e81e5a88e652ab5761c
+compress format=tar.xz
+size bytes=1754532
+}
+
+
+plugin version="0.8.0" arch=x86_64-apple-darwin{
+url "https://github.com/mitre/hipcheck/releases/download/affiliation-v0.8.0/affiliation-x86_64-apple-darwin.tar.xz"
+hash alg=SHA256 digest=ac0ba0415633f57b305a4f779eacd36d16e5bc5fbdfb9b8f63d896809762ad4e
+compress format=tar.xz
+size bytes=1749944
+}
+
+
+plugin version="0.8.0" arch=x86_64-pc-windows-msvc{
+url "https://github.com/mitre/hipcheck/releases/download/affiliation-v0.8.0/affiliation-x86_64-pc-windows-msvc.zip"
+hash alg=SHA256 digest="043b1f5cb54243b35555bc33a4f1281886ea3a279bc59eb88e4c515ec28e0ca5"
+compress format=zip
+size bytes=2423986
+}
+
+
+plugin version="0.8.0" arch=x86_64-unknown-linux-gnu{
+url "https://github.com/mitre/hipcheck/releases/download/affiliation-v0.8.0/affiliation-x86_64-unknown-linux-gnu.tar.xz"
+hash alg=SHA256 digest=d745e0e890a5bcfcd90a2c3b3b994bcd91b23f0e249212d8f6d21e98db08add2
+compress format=tar.xz
+size bytes=1874248
+}
+

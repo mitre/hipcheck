@@ -269,3 +269,43 @@ compress format=tar.xz
 size bytes=1766900
 }
 
+
+plugin version="0.7.0" arch=aarch64-apple-darwin{
+url "https://github.com/mitre/hipcheck/releases/download/npm-v0.7.0/npm-aarch64-apple-darwin.tar.xz"
+hash alg=SHA256 digest=a8f02ddc3858a498b1e91f34c168fe5caad3af49c21664c77ae78d676c715293
+compress format=tar.xz
+size bytes=1518816
+}
+
+
+plugin version="0.7.0" arch=aarch64-unknown-linux-gnu{
+url "https://github.com/mitre/hipcheck/releases/download/npm-v0.7.0/npm-aarch64-unknown-linux-gnu.tar.xz"
+hash alg=SHA256 digest=ceca540e39e503deda69c5ddafc4772065b9eb18954eda3d75a82f31a911a35a
+compress format=tar.xz
+size bytes=1662756
+}
+
+
+plugin version="0.7.0" arch=x86_64-apple-darwin{
+url "https://github.com/mitre/hipcheck/releases/download/npm-v0.7.0/npm-x86_64-apple-darwin.tar.xz"
+hash alg=SHA256 digest="134ef0ef7f784d3a9ed7d78191c5855b407004d3d4bb4eba447142f35d4d5112"
+compress format=tar.xz
+size bytes=1668676
+}
+
+
+plugin version="0.7.0" arch=x86_64-pc-windows-msvc{
+url "https://github.com/mitre/hipcheck/releases/download/npm-v0.7.0/npm-x86_64-pc-windows-msvc.zip"
+hash alg=SHA256 digest="27dba6ac91ffdecc5c7c0f509e56b95bfb908beb92ae06e072c46125d6e2645b"
+compress format=zip
+size bytes=2312302
+}
+
+
+plugin version="0.7.0" arch=x86_64-unknown-linux-gnu{
+url "https://github.com/mitre/hipcheck/releases/download/npm-v0.7.0/npm-x86_64-unknown-linux-gnu.tar.xz"
+hash alg=SHA256 digest="541332bb7ce56e68673da8ebfc5647689bab6743f2e89f41daa4a487a3677e54"
+compress format=tar.xz
+size bytes=1787136
+}
+
