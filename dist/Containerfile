@@ -2,7 +2,7 @@
 
 FROM node:trixie-slim
 
-ARG HC_VERSION="3.16.0"
+ARG HC_VERSION="3.17.0"
 
 WORKDIR /app
 
