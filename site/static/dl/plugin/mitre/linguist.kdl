@@ -269,3 +269,43 @@ compress format=tar.xz
 size bytes=1679112
 }
 
+
+plugin version="0.7.0" arch=aarch64-apple-darwin{
+url "https://github.com/mitre/hipcheck/releases/download/linguist-v0.7.0/linguist-aarch64-apple-darwin.tar.xz"
+hash alg=SHA256 digest="5599bfd67df8ef8f39c18ad447d13dd143dffccd35064ece93386292acc4233d"
+compress format=tar.xz
+size bytes=1452332
+}
+
+
+plugin version="0.7.0" arch=aarch64-unknown-linux-gnu{
+url "https://github.com/mitre/hipcheck/releases/download/linguist-v0.7.0/linguist-aarch64-unknown-linux-gnu.tar.xz"
+hash alg=SHA256 digest="7b6c58d795da26579109327846e39b975d6f38b8132a27742baf40402ac37e02"
+compress format=tar.xz
+size bytes=1592836
+}
+
+
+plugin version="0.7.0" arch=x86_64-apple-darwin{
+url "https://github.com/mitre/hipcheck/releases/download/linguist-v0.7.0/linguist-x86_64-apple-darwin.tar.xz"
+hash alg=SHA256 digest="22766f386c24eb29936ecd98bed3b03ef167011d3bc44fa7d96be1c5c1ff4d7b"
+compress format=tar.xz
+size bytes=1582056
+}
+
+
+plugin version="0.7.0" arch=x86_64-pc-windows-msvc{
+url "https://github.com/mitre/hipcheck/releases/download/linguist-v0.7.0/linguist-x86_64-pc-windows-msvc.zip"
+hash alg=SHA256 digest=ebd608cf7d30092c73c0c5fdf2ac16eb7a9b718cd30ee540a99564e256e59d51
+compress format=zip
+size bytes=2168695
+}
+
+
+plugin version="0.7.0" arch=x86_64-unknown-linux-gnu{
+url "https://github.com/mitre/hipcheck/releases/download/linguist-v0.7.0/linguist-x86_64-unknown-linux-gnu.tar.xz"
+hash alg=SHA256 digest="29b73b399789891e280270777ea6de706d1986063d2cb22dc8fe11e83415c949"
+compress format=tar.xz
+size bytes=1699096
+}
+

@@ -297,3 +297,43 @@ compress format=tar.xz
 size bytes=1732000
 }
 
+
+plugin version="0.8.0" arch=aarch64-apple-darwin{
+url "https://github.com/mitre/hipcheck/releases/download/entropy-v0.8.0/entropy-aarch64-apple-darwin.tar.xz"
+hash alg=SHA256 digest=d32e0473dbeed021841966b0c5ddc4c26508a9b84cb7716a87b845e4111871bc
+compress format=tar.xz
+size bytes=1508968
+}
+
+
+plugin version="0.8.0" arch=aarch64-unknown-linux-gnu{
+url "https://github.com/mitre/hipcheck/releases/download/entropy-v0.8.0/entropy-aarch64-unknown-linux-gnu.tar.xz"
+hash alg=SHA256 digest="99234fabb9930f192eca3e4239e89923af278368225ebdc533d72a4611eccfee"
+compress format=tar.xz
+size bytes=1645900
+}
+
+
+plugin version="0.8.0" arch=x86_64-apple-darwin{
+url "https://github.com/mitre/hipcheck/releases/download/entropy-v0.8.0/entropy-x86_64-apple-darwin.tar.xz"
+hash alg=SHA256 digest="99d0cca13aca98e636a6ffbb3f03967281a32144f6eb896934499852714f0039"
+compress format=tar.xz
+size bytes=1640544
+}
+
+
+plugin version="0.8.0" arch=x86_64-pc-windows-msvc{
+url "https://github.com/mitre/hipcheck/releases/download/entropy-v0.8.0/entropy-x86_64-pc-windows-msvc.zip"
+hash alg=SHA256 digest="483c926a90b06e0821007f3cf308b1bc538d79be24174a4e62f0ffd2c85d7892"
+compress format=zip
+size bytes=2284440
+}
+
+
+plugin version="0.8.0" arch=x86_64-unknown-linux-gnu{
+url "https://github.com/mitre/hipcheck/releases/download/entropy-v0.8.0/entropy-x86_64-unknown-linux-gnu.tar.xz"
+hash alg=SHA256 digest="341d7cfae7a0f96443b34ced03f1a61ba13a2127df33c1735a689b7877991ddd"
+compress format=tar.xz
+size bytes=1753024
+}
+
