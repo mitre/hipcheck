@@ -75,7 +75,7 @@ const fn service_response_type(s: Service) -> &'static str {
 }
 
 /// Function used as a factory
-fn make_transport(remote: &Remote) -> Result<Transport, Git2Error> {
+fn make_transport<'remote>(remote: &'remote Remote<'_>) -> Result<Transport<'remote>, Git2Error> {
 	Transport::smart(remote, true, CustomTransport)
 }
 
