@@ -146,9 +146,7 @@ pub fn checkout(repo_path: &Path, refspec: Option<String>) -> HcResult<String> {
 	// Get the repo's head.
 	let head: Reference = repo.head()?;
 	// Get the shortname for later debugging.
-	let init_short_name = head
-		.shorthand()
-		.ok_or(HcError::msg("HEAD shorthand should be UTF-8"))?;
+	let init_short_name = head.shorthand().context("HEAD shorthand should be UTF-8")?;
 	let ret_str: String;
 	if let Some(refspec_str) = refspec {
 		// Parse refspec as an annotated commit, and set HEAD based on that

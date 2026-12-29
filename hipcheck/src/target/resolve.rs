@@ -394,7 +394,7 @@ fn try_find_commit_for_latest_version_tag(
 	let mut tags: Vec<(Version, String)> = repo
 		.tag_names(None)?
 		.iter()
-		.filter_map(try_get_version_from_tag)
+		.filter_map(|tag| try_get_version_from_tag(tag.ok()))
 		.collect();
 	// Reverse-sort so "highest" version is first
 	tags.sort_by(|a, b| b.0.cmp_precedence(&a.0));

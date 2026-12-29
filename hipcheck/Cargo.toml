@@ -40,7 +40,7 @@ futures = { workspace = true }
 # Vendor libgit2 and openssl so that they will be statically included
 # and not cause problems on certain systems that might not have one or
 # the other.
-git2 = { workspace = true, features = ["vendored-libgit2", "vendored-openssl"] }
+git2 = { workspace = true, features = ["https", "ssh", "vendored-libgit2", "vendored-openssl"] }
 hex = { workspace = true }
 # Include with both a `path` and `version` reference.
 # Local builds will use the `path` dependency, which may be a newer
