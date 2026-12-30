@@ -101,7 +101,7 @@ impl TryFrom<Vec<RawReleaseDigest>> for ReleaseDigest {
 					continue;
 				};
 
-				let Ok(format): Result<ArchiveFormat> = fmt_str.try_into() else {
+				let Ok(format): Result<ArchiveFormat> = fmt_str.parse() else {
 					eprintln!("warning: malformed sha256 sum file name {}", asset.name);
 					continue;
 				};

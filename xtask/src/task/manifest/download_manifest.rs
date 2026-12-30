@@ -84,10 +84,10 @@ impl Display for HashAlgorithm {
 	}
 }
 
-impl TryFrom<&str> for HashAlgorithm {
-	type Error = anyhow::Error;
+impl FromStr for HashAlgorithm {
+	type Err = anyhow::Error;
 
-	fn try_from(value: &str) -> Result<Self, Self::Error> {
+	fn from_str(value: &str) -> Result<Self, Self::Err> {
 		match value {
 			"SHA256" => Ok(HashAlgorithm::Sha256),
 			"BLAKE3" => Ok(HashAlgorithm::Blake3),
@@ -152,7 +152,7 @@ impl ParseKdlNode for HashWithDigest {
 		}
 		// Per RFD #0004, the hash algorithm is of type String
 		let specified_algorithm = node.get("alg")?.as_string()?;
-		let hash_algorithm = HashAlgorithm::try_from(specified_algorithm).ok()?;
+		let hash_algorithm = HashAlgorithm::from_str(specified_algorithm).ok()?;
 		// Per RFD #0004, the digest is of type String
 		let digest = node.get("digest")?.as_string()?.to_string();
 		Some(HashWithDigest::new(
@@ -188,10 +188,10 @@ impl Display for ArchiveFormat {
 	}
 }
 
-impl TryFrom<&str> for ArchiveFormat {
-	type Error = anyhow::Error;
+impl FromStr for ArchiveFormat {
+	type Err = anyhow::Error;
 
-	fn try_from(value: &str) -> Result<Self, Self::Error> {
+	fn from_str(value: &str) -> Result<Self, Self::Err> {
 		match value {
 			"tar.xz" => Ok(ArchiveFormat::TarXz),
 			"tar.gz" => Ok(ArchiveFormat::TarGz),
@@ -229,7 +229,7 @@ impl ParseKdlNode for Compress {
 		}
 		// Per RFD #0004, the format is of type String
 		let specified_format = node.get("format")?.as_string()?;
-		let format = ArchiveFormat::try_from(specified_format).ok()?;
+		let format = ArchiveFormat::from_str(specified_format).ok()?;
 		Some(Compress { format })
 	}
 }
@@ -550,11 +550,11 @@ mod test {
 			arch: Arch(arch.to_string()),
 			url: Url::parse(url).unwrap(),
 			hash: HashWithDigest::new(
-				HashAlgorithm::try_from(hash_alg).unwrap(),
+				HashAlgorithm::from_str(hash_alg).unwrap(),
 				digest.to_string().into(),
 			),
 			compress: Compress {
-				format: ArchiveFormat::try_from(compress).unwrap(),
+				format: ArchiveFormat::from_str(compress).unwrap(),
 			},
 			size: Size {
 				bytes: u64::from_str(size.replace("_", "").as_str()).unwrap(),
